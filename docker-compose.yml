@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: crypto-postgres
+    environment:
+      POSTGRES_DB: crypto
+      POSTGRES_USER: crypto
+      POSTGRES_PASSWORD: crypto
+    ports:
+      - "5432:5432"
+    volumes:
+      - crypto_pg_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+    container_name: crypto-recommendation
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/crypto
+      DB_USERNAME: crypto
+      DB_PASSWORD: crypto
+      PRICES_PATH: /data/prices
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    volumes:
+      - ./prices:/data/prices:ro
+
+volumes:
+  crypto_pg_data:

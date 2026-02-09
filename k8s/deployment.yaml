@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crypto-recommendation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crypto-recommendation
+  template:
+    metadata:
+      labels:
+        app: crypto-recommendation
+    spec:
+      containers:
+        - name: crypto-recommendation
+          image: crypto-recommendation:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://postgres:5432/crypto
+            - name: DB_USERNAME
+              value: crypto
+            - name: DB_PASSWORD
+              value: crypto
+            - name: PRICES_PATH
+              value: /data/prices
+          volumeMounts:
+            - name: prices
+              mountPath: /data/prices
+      volumes:
+        - name: prices
+          configMap:
+            name: crypto-prices
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: crypto-recommendation
+spec:
+  selector:
+    app: crypto-recommendation
+  ports:
+    - port: 80
+      targetPort: 8080
